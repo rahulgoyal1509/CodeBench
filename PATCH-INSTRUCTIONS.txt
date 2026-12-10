@@ -1,0 +1,22 @@
+CodeBench React/Vite runtime deployment patch
+
+PURPOSE
+This is a small deployment patch for the existing v4 CodeBench repository. It adds one deterministic runtime qualification and one guarded Ubuntu activation command. It is not a full application archive and does not replace any existing files.
+
+INSTALL
+1. Copy the archive to the Ubuntu machine that runs CodeBench and the project runner.
+2. Extract/merge it into the ACTIVE v4 CodeBench repository root: the directory containing package.json, compose.dev.yaml, compose.aiven.yaml, and services/.
+   Example from that root: unzip -o "$HOME/Downloads/CodeBench_Runtime_Deployment_Enablement.zip" -d .
+3. Review docs/PROJECT_RUNTIME_QUALIFICATION.md.
+4. From the same repository root, run: bash scripts/deploy-project-runtime.sh
+
+BEHAVIOR
+The script qualifies only node24-react-vite-v1. It checks the running runner service, system Docker/gVisor, systemd cgroup v2, exact local image pin, authenticated grading, and a PTY shell with a multi-file workspace through the current web-to-runner network path. Only after those pass does it add the exact digest and profile to .env.aiven.web and recreate only the web service. It preserves other profile entries and restores the previous app env if activation or web health verification fails.
+
+It does not change source application files, database/migrations, runner service files, credentials, Judge0, other runtime profiles, or candidate/recruiter accounts. It does not mark the recruiter-to-candidate product workflow complete. After a successful activation, follow section 4 in docs/PROJECT_RUNTIME_QUALIFICATION.md to validate/publish a test assessment, use a real invitation, work in the candidate terminal, submit, and check persisted results.
+
+IMPORTANT
+- Do not run this against a different CodeBench checkout or before transferring the v4 source to Ubuntu.
+- Do not paste .env files, runner tokens, or private keys into chat.
+- If the command stops at a check, leave the profile disabled and share the sanitized error output.
+- This patch enables React/Vite only. Node/Express, Python, and Java require their own pinned images and qualification before they can be selected for execution.
